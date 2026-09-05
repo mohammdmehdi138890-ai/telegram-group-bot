@@ -32,6 +32,9 @@ def run_web_server():
 # ------------------------------------------------------------------
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "TOKEN_KHODETO_INJA_BEZAR")
 
+# فقط این آیدی عددی اجازه‌ی اجرای دستورات ربات رو داره
+OWNER_ID = int(os.environ.get("OWNER_ID", "6283311763"))
+
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO,
@@ -46,11 +49,9 @@ warnings = {}
 # توابع کمکی
 # ------------------------------------------------------------------
 async def is_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """چک می‌کنه فرستنده دستور ادمین گروه هست یا نه"""
-    chat = update.effective_chat
+    """چک می‌کنه فرستنده دستور، مالک ربات هست یا نه (فقط OWNER_ID مجازه)"""
     user = update.effective_user
-    member = await context.bot.get_chat_member(chat.id, user.id)
-    return member.status in ("administrator", "creator")
+    return user.id == OWNER_ID
 
 
 def get_target_user(update: Update):
@@ -72,7 +73,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = (
-        "📋 دستورات ربات (فقط برای ادمین‌ها):\n\n"
+        "📋 دستورات ربات (فقط برای صاحب ربات):\n\n"
         "🔴 /ban — روی پیام کاربر ریپلای کن و بزن (بن دائم)\n"
         "🟠 /kick — روی پیام کاربر ریپلای کن و بزن (حذف، امکان جوین مجدد)\n"
         "🔇 /mute [دقیقه] — سکوت کاربر (ریپلای کن). اگه دقیقه ندی، نامحدود میشه\n"
@@ -84,7 +85,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def ban_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await is_admin(update, context):
-        await update.message.reply_text("⛔ فقط ادمین‌ها می‌تونن این کارو انجام بدن.")
+        await update.message.reply_text("⛔ فقط صاحب ربات می‌تونه این کارو انجام بده.")
         return
 
     target = get_target_user(update)
@@ -99,7 +100,7 @@ async def ban_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def kick_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await is_admin(update, context):
-        await update.message.reply_text("⛔ فقط ادمین‌ها می‌تونن این کارو انجام بدن.")
+        await update.message.reply_text("⛔ فقط صاحب ربات می‌تونه این کارو انجام بده.")
         return
 
     target = get_target_user(update)
@@ -116,7 +117,7 @@ async def kick_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def mute_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await is_admin(update, context):
-        await update.message.reply_text("⛔ فقط ادمین‌ها می‌تونن این کارو انجام بدن.")
+        await update.message.reply_text("⛔ فقط صاحب ربات می‌تونه این کارو انجام بده.")
         return
 
     target = get_target_user(update)
@@ -150,7 +151,7 @@ async def mute_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def unmute_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await is_admin(update, context):
-        await update.message.reply_text("⛔ فقط ادمین‌ها می‌تونن این کارو انجام بدن.")
+        await update.message.reply_text("⛔ فقط صاحب ربات می‌تونه این کارو انجام بده.")
         return
 
     target = get_target_user(update)
@@ -177,7 +178,7 @@ async def unmute_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def warn_user(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await is_admin(update, context):
-        await update.message.reply_text("⛔ فقط ادمین‌ها می‌تونن این کارو انجام بدن.")
+        await update.message.reply_text("⛔ فقط صاحب ربات می‌تونه این کارو انجام بده.")
         return
 
     target = get_target_user(update)
